@@ -1,3 +1,27 @@
+<?php
+if (isset($_GET['url_id'])) {
+    $url_id = $_GET['url_id'];
+    if (!is_string($url_id) || !preg_match('/^[A-Za-z0-9]{1,8}$/', $url_id)) {
+        http_response_code(404);
+        echo "Not found.";
+        exit;
+    }
+    include 'tools/SQLHelper.php';
+    $sqlManager = new SQLHelper();
+    $result = $sqlManager->queryPrepared("SELECT url_text FROM `amirbaha_urlshort_tb` WHERE url_id = ?", "s", [$url_id]);
+    $row = $result ? $result->fetch_assoc() : null;
+    if (!$row) {
+        http_response_code(404);
+        echo "Not found.";
+        exit;
+    }
+    $url_text = $row["url_text"];
+    $sqlManager->queryPrepared("UPDATE `amirbaha_urlshort_tb` SET click_number = click_number + 1 WHERE url_id = ?", "s", [$url_id]);
+    header('Location: ' . $url_text, true, 302);
+    exit;
+}
+?>
+<!DOCTYPE html>
 <html lang="fa">
 <head>
     <title>Link Shorter</title>
@@ -11,26 +35,4 @@
     <input style="margin-top: 16px" type="submit" class="btn btn-primary" id="short_it" value="Short it">
 </form>
 </body>
-<?php
-if ( isset($_GET['url_id']) ) {
-    include 'tools/SQLHelper.php';
-    $url_id = $_GET['url_id'];
-    $url_text = "";
-    $isFind = false;
-    $sqlManager = new SQLHelper();
-    $sqlManager->sendQuery("SELECT * FROM `amirbaha_urlshort_tb` WHERE url_id = '$url_id'");
-    if ( $sqlManager->getResult()->num_rows > 0 ) {
-        while ( $row = $sqlManager->getResult()->fetch_assoc() ) {
-            $url_text = $row["url_text"];
-            $isFind = true;
-        }
-    }
-    if ( $isFind ) {
-//        echo "<meta http-equiv='refresh' content='0; url=$url_text' />";
-        echo "<script type=\"text/javascript\">
-    location.href = \"$url_text\";
-</script>";
-    }
-}
-?>
 </html>

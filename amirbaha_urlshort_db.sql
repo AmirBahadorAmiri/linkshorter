@@ -21,13 +21,16 @@ SET time_zone = "+00:00";
 -- Database: `amirbaha_urlshort_db`
 --
 
+CREATE DATABASE IF NOT EXISTS `amirbaha_urlshort_db`;
+USE `amirbaha_urlshort_db`;
+
 -- --------------------------------------------------------
 
 --
 -- Table structure for table `amirbaha_urlshort_tb`
 --
 
-CREATE TABLE `amirbaha_urlshort_tb` (
+CREATE TABLE IF NOT EXISTS `amirbaha_urlshort_tb` (
   `url_id` varchar(8) NOT NULL,
   `url_text` text NOT NULL,
   `show_ads` tinyint(1) NOT NULL DEFAULT 0,
@@ -39,7 +42,6 @@ CREATE TABLE `amirbaha_urlshort_tb` (
 --
 
 INSERT INTO `amirbaha_urlshort_tb` (`url_id`, `url_text`, `show_ads`, `click_number`) VALUES
-('', '', 0, 0),
 ('amirbaha', 'https://google.com', 0, 0),
 ('newbaby2', 'https://stackoverflow.com/questions/5411538/how-to-redirect-one-html-page-to-another-on-load', 0, 0),
 ('qq123412', 'http://google.com', 0, 0),

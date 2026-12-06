@@ -8,7 +8,7 @@ class SQLHelper {
     private $username = "root";
     private $password = "";
 
-    private $database_name = "amirbaha_linkshorter_db";
+    private $database_name = "amirbaha_urlshort_db";
     private $result = "";
 
     public function __construct() {
@@ -18,9 +18,29 @@ class SQLHelper {
         }
     }
 
-    public function sendQuery($query) {
-        $r = $this->getSql()->query($query);
-        $this->setResult($r);
+    public function queryPrepared(string $sql, string $types, array $params) {
+        try {
+            $stmt = $this->getSql()->prepare($sql);
+            if ($stmt === false) {
+                return false;
+            }
+            if ($params !== [] && !$stmt->bind_param($types, ...$params)) {
+                $stmt->close();
+                return false;
+            }
+            if (!$stmt->execute()) {
+                $stmt->close();
+                return false;
+            }
+            $result = $stmt->get_result();
+            if ($result === false) {
+                $stmt->close();
+                return true;
+            }
+            return $result;
+        } catch (mysqli_sql_exception $e) {
+            return false;
+        }
     }
 
     public function setResult($result) {
