@@ -153,6 +153,7 @@ a { color: var(--brand); }
 }
 
 .f-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.f-topnav { margin: 0 0 16px; }
 .f-form .f-btn-primary { justify-self: start; }
 
 .f-msg {
@@ -174,6 +175,119 @@ a { color: var(--brand); }
 .f-msg-success .f-msg-icon { color: var(--success-fg); }
 .f-msg-error { background: var(--danger-bg); border-color: var(--danger-fg); }
 .f-msg-error .f-msg-icon { color: var(--danger-fg); }
+
+.f-card + .f-card { margin-top: 16px; }
+.f-page-wide { max-width: 960px; }
+
+.f-table-wrap { overflow-x: auto; }
+
+.f-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.f-table th,
+.f-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--stroke2);
+  text-align: left;
+  vertical-align: top;
+}
+
+.f-table th {
+  font-weight: 600;
+  background: var(--canvas);
+}
+
+.f-table .f-cell-truncate {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.f-badge {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--success-bg);
+  color: var(--success-fg);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.f-badge-danger {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.f-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--stroke2);
+  margin-bottom: 16px;
+}
+
+.f-nav a {
+  padding: 4px 10px;
+  border-radius: 4px;
+  color: var(--fg1);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.f-nav a:hover { background: var(--control-hover); }
+
+.f-nav a.is-active {
+  background: var(--brand);
+  color: #FFFFFF;
+}
+
+.f-nav form { margin-left: auto; }
+
+.f-field textarea,
+.f-field select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--stroke1);
+  border-radius: 4px;
+  background: var(--control);
+  color: var(--fg1);
+  font: inherit;
+}
+
+.f-field select { height: 32px; padding: 0 12px; }
+
+.f-field textarea { resize: vertical; }
+
+.f-field input[type="checkbox"],
+.f-field input[type="radio"] {
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0 6px 0 0;
+}
+
+.f-field textarea:focus,
+.f-field select:focus {
+  outline: none;
+  border-color: var(--focus-inner);
+  box-shadow: 0 0 0 1px var(--focus-inner);
+}
+
+.f-msg-warn {
+  background: var(--control-hover);
+  border-color: var(--stroke1);
+}
+
+.f-actions form { display: inline; margin: 0; }
+.f-table .f-actions { margin-top: 0; }
+.f-table details summary { cursor: pointer; margin-top: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }

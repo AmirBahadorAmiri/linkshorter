@@ -1,33 +1,44 @@
 <?php
 
+require 'tools/bootstrap.php';
 require 'tools/layout.php';
-include 'tools/SQLHelper.php';
+require 'tools/SQLHelper.php';
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    header('Location: index.php');
+    exit;
+}
 
 if (!isset($_POST['url_text']) || !is_string($_POST['url_text'])) {
     render_error('Nothing to shorten', 'Open the form and paste a URL first.');
     exit;
 }
 
-$url_text = trim($_POST['url_text']);
-$parts = parse_url($url_text);
-if ($parts === false || empty($parts['scheme'])) {
-    $url_text = 'https://' . $url_text;
-}
-$parts = parse_url($url_text);
-if ($parts === false || !isset($parts['scheme']) || !in_array(strtolower($parts['scheme']), ['http', 'https'], true) || empty($parts['host']) || strlen($url_text) > 2048 || preg_match('/[\x00-\x1F\x7F]/', $url_text)) {
+$url_text = normalize_http_url($_POST['url_text']);
+if ($url_text === null) {
     render_error('Invalid URL', 'That address is not valid. Use an http:// or https:// link.');
     exit;
+}
+
+$password_hash = null;
+$link_password = $_POST['link_password'] ?? '';
+if ($link_password !== '' && is_string($link_password)) {
+    if (strlen($link_password) < 6 || strlen($link_password) > 72) {
+        render_error('Invalid password', 'Password must be 6-72 characters.');
+        exit;
+    }
+    $password_hash = password_hash($link_password, PASSWORD_DEFAULT);
 }
 
 $sqlManager = new SQLHelper();
 $url_id = null;
 for ($attempt = 0; $attempt < 5; $attempt++) {
     $candidate = random_strings(8);
-    try {
-        $inserted = $sqlManager->queryPrepared("INSERT INTO `amirbaha_urlshort_tb` (`url_id`,`url_text`) VALUES (?, ?)", "ss", [$candidate, $url_text]);
-    } catch (mysqli_sql_exception $e) {
-        $inserted = false;
-    }
+    $inserted = $sqlManager->queryPrepared(
+        "INSERT INTO `amirbaha_urlshort_tb` (`url_id`,`url_text`,`password_hash`) VALUES (?, ?, ?)",
+        "sss",
+        [$candidate, $url_text, $password_hash]
+    );
     if ($inserted !== false) {
         $url_id = $candidate;
         break;
@@ -39,13 +50,8 @@ if ($url_id === null) {
     exit;
 }
 
-$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$dir = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/');
-if ($dir === '.' || $dir === '/') {
-    $dir = '';
-}
-$short_link = $scheme . '://' . $_SERVER['HTTP_HOST'] . $dir . '/?url_id=' . $url_id;
-$escaped_link = htmlspecialchars($short_link, ENT_QUOTES, 'UTF-8');
+$short_link = short_link_url($url_id);
+$escaped_link = h($short_link);
 
 render_page('Link created', '<section class="f-card">
   <h1 class="f-title">Link created</h1>
@@ -61,20 +67,9 @@ render_page('Link created', '<section class="f-card">
 </section>');
 
 function render_error(string $title, string $message): void {
-    $t = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
-    $m = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
     render_page($title, '<section class="f-card">
-  <h1 class="f-title">' . $t . '</h1>
-  <div class="f-msg f-msg-error" role="alert"><span class="f-msg-icon">!</span><span>' . $m . '</span></div>
+  <h1 class="f-title">' . h($title) . '</h1>
+  <div class="f-msg f-msg-error" role="alert"><span class="f-msg-icon">!</span><span>' . h($message) . '</span></div>
   <div class="f-actions"><a class="f-btn f-btn-primary" href="index.php">Try again</a></div>
 </section>');
-}
-
-function random_strings($length_of_string) {
-    $alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-    $result = '';
-    for ($i = 0; $i < $length_of_string; $i++) {
-        $result .= $alphabet[random_int(0, strlen($alphabet) - 1)];
-    }
-    return $result;
 }
