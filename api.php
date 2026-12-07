@@ -61,7 +61,7 @@ render_page('Link created', '<section class="f-card">
     <input id="short_link" type="text" value="' . $escaped_link . '" readonly onfocus="this.select()">
   </div>
   <div class="f-actions">
-    <a class="f-btn f-btn-primary" href="' . $escaped_link . '">Open link</a>
+    <a class="f-btn f-btn-primary" href="' . $escaped_link . '" target="_blank" rel="noopener">Open link</a>
     <a class="f-btn" href="index.php">Create another</a>
   </div>
 </section>');
