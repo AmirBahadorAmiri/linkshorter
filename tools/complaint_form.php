@@ -24,7 +24,7 @@ function render_complaint_form(array $old = [], ?string $error = null): string {
     </div>
     <div class="f-field">
       <label for="url">Short link</label>
-      <input type="text" name="url" id="url" value="' . $url . '" placeholder="http://localhost/.../?url_id=abc123 or abc123" required>
+      <input type="text" name="url" id="url" value="' . $url . '" placeholder="http://localhost/.../abc123 or abc123" required>
     </div>
     <div class="f-field">
       <label for="message">Message</label>

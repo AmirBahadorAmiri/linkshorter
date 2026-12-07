@@ -29,7 +29,15 @@ if (!preg_match('/^[0-9+\-\s]{7,20}$/', $phone)) {
     $error = 'The message must be 10 to 5000 characters.';
 }
 
-$url_id = preg_match('/url_id=([A-Za-z0-9]{1,8})/', $url_input, $m) ? $m[1] : $url_input;
+$url_id = $url_input;
+if (preg_match('/[?&]url_id=([A-Za-z0-9]{1,8})/', $url_input, $m)) {
+    $url_id = $m[1];
+} else {
+    $segment = parse_url($url_input, PHP_URL_PATH);
+    if (is_string($segment) && trim(basename($segment)) !== '') {
+        $url_id = trim(basename($segment));
+    }
+}
 if ($error === null && !is_valid_url_id($url_id)) {
     $error = 'That short link was not found.';
 }

@@ -109,5 +109,5 @@ function short_link_url(string $id): string {
     if ($dir === '.' || $dir === '/') {
         $dir = '';
     }
-    return $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $dir . '/?url_id=' . $id;
+    return $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($dir === '' ? '' : $dir) . '/' . $id;
 }
